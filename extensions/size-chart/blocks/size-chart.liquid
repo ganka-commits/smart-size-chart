@@ -167,7 +167,7 @@
   "stylesheet": "size-chart.css",
   "javascript": "size-chart.js",
   "settings": [
-    { "type": "header", "content": "Button" },
+    { "type": "header", "content": "Button & popup" },
     {
       "type": "select",
       "id": "button_style",
@@ -193,18 +193,17 @@
     },
     { "type": "checkbox", "id": "show_icon", "label": "Show ruler icon", "default": true },
 
-    { "type": "header", "content": "Popup header" },
     { "type": "checkbox", "id": "show_images", "label": "Show first 2 product images", "default": true },
     { "type": "checkbox", "id": "show_title", "label": "Show product title", "default": true },
 
     { "type": "header", "content": "Tab 1 – Product Measurements" },
-    { "type": "paragraph", "content": "One row per line, cells separated by |. First cell is the row label. Use the same number of cells on every line." },
     { "type": "checkbox", "id": "tab1_enabled", "label": "Enable tab", "default": true },
     { "type": "text", "id": "tab1_title", "label": "Tab title", "default": "Product Measurements" },
     {
       "type": "textarea",
       "id": "tab1_table",
       "label": "Table",
+      "info": "One row per line, cells separated by |. First cell is the row label. Use the same number of cells on every line.",
       "default": "UK Size | 4 | 6 | 8 | 10 | 12 | 14 | 16\nBust at underarm | 78 | 81 | 83 | 87 | 91 | 96 | 101\nWaist | 64 | 66 | 69 | 73 | 77 | 82 | 87\nHip at widest | 94 | 97 | 99 | 103 | 107 | 112 | 117\nSleeve length | 31 | 31 | 32 | 33 | 33 | 34 | 35\nBack length (neck to hem) | 133 | 134 | 134 | 135 | 135 | 136 | 136"
     },
     { "type": "text", "id": "tab1_note", "label": "Note under table", "default": "All measurements are in cm." },
@@ -216,10 +215,10 @@
       "type": "textarea",
       "id": "tab2_table",
       "label": "Table",
+      "info": "Same format as Tab 1.",
       "default": "UK | 4 | 6 | 8 | 10 | 12 | 14 | 16\nIT | 36 | 38 | 40 | 42 | 44 | 46 | 48\nFR | 32 | 34 | 36 | 38 | 40 | 42 | 44\nDE | 30 | 32 | 34 | 36 | 38 | 40 | 42\nJP | 3 | 5 | 7 | 9 | 11 | 13 | 15\nUS | 0 | 2 | 4 | 6 | 8 | 10 | 12"
     },
-    { "type": "paragraph", "content": "Show or hide rows by their label (UK, IT, FR, DE, JP, US). Rows with other labels are always shown." },
-    { "type": "checkbox", "id": "show_uk", "label": "Show UK", "default": true },
+    { "type": "checkbox", "id": "show_uk", "label": "Show UK", "info": "Show or hide rows by their label (UK, IT, FR, DE, JP, US). Rows with other labels are always shown.", "default": true },
     { "type": "checkbox", "id": "show_it", "label": "Show IT", "default": true },
     { "type": "checkbox", "id": "show_fr", "label": "Show FR", "default": true },
     { "type": "checkbox", "id": "show_de", "label": "Show DE", "default": true },
