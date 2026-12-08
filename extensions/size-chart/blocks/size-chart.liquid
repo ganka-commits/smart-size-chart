@@ -105,9 +105,10 @@
               {%- endfor -%}
             </div>
           {%- endif -%}
-          <h2 class="ssc-title" id="SscTitle-{{ bid }}">
+          {%- assign title_tag = s.title_tag | default: 'h4' -%}
+          <{{ title_tag }} class="ssc-title{% if s.title_class != blank %} {{ s.title_class | escape }}{% endif %}" id="SscTitle-{{ bid }}">
             {%- if s.show_title and product -%}{{ product.title | escape }}{%- else -%}{{ s.button_text | default: 'Size Guide' | escape }}{%- endif -%}
-          </h2>
+          </{{ title_tag }}>
         </div>
 
         <div class="ssc-tabs" role="tablist" aria-label="{{ 'size_chart.tabs_label' | t }}">
@@ -195,6 +196,23 @@
 
     { "type": "checkbox", "id": "show_images", "label": "Show first 2 product images", "default": true },
     { "type": "checkbox", "id": "show_title", "label": "Show product title", "default": true },
+    {
+      "type": "select",
+      "id": "title_tag",
+      "label": "Product title style",
+      "info": "Uses the size and font of the theme's heading level (Theme settings → Typography). Text in the popup uses the theme's body text size.",
+      "options": [
+        { "value": "h1", "label": "Heading 1" },
+        { "value": "h2", "label": "Heading 2" },
+        { "value": "h3", "label": "Heading 3" },
+        { "value": "h4", "label": "Heading 4" },
+        { "value": "h5", "label": "Heading 5" },
+        { "value": "h6", "label": "Heading 6" },
+        { "value": "p", "label": "Body text" }
+      ],
+      "default": "h4"
+    },
+    { "type": "text", "id": "title_class", "label": "Extra CSS class for title (optional)", "info": "For a theme text style class, e.g. h3 or a theme typography class." },
 
     { "type": "header", "content": "Tab 1 – Product Measurements" },
     { "type": "checkbox", "id": "tab1_enabled", "label": "Enable tab", "default": true },
