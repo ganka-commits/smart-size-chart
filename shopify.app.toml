@@ -1,0 +1,11 @@
+# Filled in by `shopify app config link` (client_id, name, etc.)
+client_id = ""
+name = "Smart Size Chart"
+application_url = "https://shopify.dev/apps/default-app-home"
+embedded = true
+
+[access_scopes]
+scopes = ""
+
+[build]
+include_config_on_deploy = true

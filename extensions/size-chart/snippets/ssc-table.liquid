@@ -1,0 +1,31 @@
+{%- comment -%}
+  Renders a size table from "a | b | c" lines.
+  Params: table (string), hidden_rows (string like "|UK|IT|" — rows whose label matches are skipped)
+{%- endcomment -%}
+{%- assign lines = table | newline_to_br | split: '<br />' -%}
+<div class="ssc-table-wrap">
+  <div class="ssc-table-scroll" tabindex="0">
+    <table class="ssc-table">
+      <tbody>
+        {%- for line in lines -%}
+          {%- assign clean = line | strip_newlines | strip -%}
+          {%- if clean == blank -%}{%- continue -%}{%- endif -%}
+          {%- assign cells = clean | split: '|' -%}
+          {%- assign label = cells.first | strip -%}
+          {%- assign key = '|' | append: label | upcase | append: '|' -%}
+          {%- if hidden_rows != blank and hidden_rows contains key -%}{%- continue -%}{%- endif -%}
+          <tr>
+            {%- for cell in cells -%}
+              {%- if forloop.first -%}
+                <th scope="row">{{ cell | strip | escape }}</th>
+              {%- else -%}
+                <td>{{ cell | strip | escape }}</td>
+              {%- endif -%}
+            {%- endfor -%}
+          </tr>
+        {%- endfor -%}
+      </tbody>
+    </table>
+  </div>
+  <div class="ssc-scrollbar" aria-hidden="true"><div class="ssc-scrollbar__thumb"></div></div>
+</div>

@@ -1,0 +1,249 @@
+{%- comment -%}
+  Smart Size Chart — app block
+  Button/link that opens a popup: first two product images + title,
+  then up to three tabs (Product Measurements, International Size Comparison, How To Measure).
+  Tables are entered in block settings, one row per line, cells separated by "|".
+{%- endcomment -%}
+
+{%- liquid
+  assign bid = block.id
+  assign s = block.settings
+
+  assign hidden_systems = '|'
+  unless s.show_uk
+    assign hidden_systems = hidden_systems | append: 'UK|'
+  endunless
+  unless s.show_it
+    assign hidden_systems = hidden_systems | append: 'IT|'
+  endunless
+  unless s.show_fr
+    assign hidden_systems = hidden_systems | append: 'FR|'
+  endunless
+  unless s.show_de
+    assign hidden_systems = hidden_systems | append: 'DE|'
+  endunless
+  unless s.show_jp
+    assign hidden_systems = hidden_systems | append: 'JP|'
+  endunless
+  unless s.show_us
+    assign hidden_systems = hidden_systems | append: 'US|'
+  endunless
+
+  assign tab1_on = false
+  if s.tab1_enabled and s.tab1_table != blank
+    assign tab1_on = true
+  endif
+  assign tab2_on = false
+  if s.tab2_enabled and s.tab2_table != blank
+    assign tab2_on = true
+  endif
+  assign tab3_on = false
+  if s.tab3_enabled and s.tab3_page != blank
+    assign tab3_on = true
+  endif
+
+  assign active_tab = ''
+  if tab1_on
+    assign active_tab = 'measurements'
+  elsif tab2_on
+    assign active_tab = 'international'
+  elsif tab3_on
+    assign active_tab = 'how'
+  endif
+
+  assign images_shown = 0
+-%}
+
+{%- capture ssc_style -%}
+  --ssc-text: {{ s.text_color }};
+  --ssc-muted: {{ s.muted_color }};
+  --ssc-border: {{ s.border_color }};
+  --ssc-bg: {{ s.bg_color }};
+  --ssc-label-style: {% if s.italic_labels %}italic{% else %}normal{% endif %};
+{%- endcapture -%}
+
+<ssc-size-chart class="ssc ssc--align-{{ s.button_alignment }}" data-block-id="{{ bid }}" style="{{ ssc_style | strip_newlines }}" {{ block.shopify_attributes }}>
+  {%- if active_tab == blank -%}
+    {%- if request.design_mode -%}
+      <p class="ssc-editor-note">Size Chart: enable at least one tab and fill in its table (or choose a page for “How To Measure”).</p>
+    {%- endif -%}
+  {%- else -%}
+    <button
+      type="button"
+      class="ssc-trigger ssc-trigger--{{ s.button_style }}"
+      aria-haspopup="dialog"
+      aria-controls="SscDialog-{{ bid }}"
+      data-ssc-open
+    >
+      {%- if s.show_icon -%}
+        <svg class="ssc-trigger__icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="7.5" width="21" height="9" rx="1"/><path d="M5.5 7.5v3.5M9 7.5v2.2M12.5 7.5v3.5M16 7.5v2.2M19.5 7.5v3.5"/></svg>
+      {%- endif -%}
+      <span>{{ s.button_text | default: 'Size Guide' | escape }}</span>
+    </button>
+
+    <dialog id="SscDialog-{{ bid }}" class="ssc-dialog" aria-labelledby="SscTitle-{{ bid }}" style="{{ ssc_style | strip_newlines }}">
+      <div class="ssc-modal">
+        <button type="button" class="ssc-close" data-ssc-close aria-label="{{ 'size_chart.close' | t }}">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 3l18 18M21 3L3 21"/></svg>
+        </button>
+
+        <div class="ssc-hero{% unless s.show_images %} ssc-hero--no-images{% endunless %}">
+          {%- if s.show_images and product -%}
+            <div class="ssc-images">
+              {%- for media in product.media -%}
+                {%- if media.media_type == 'image' and images_shown < 2 -%}
+                  {%- assign images_shown = images_shown | plus: 1 -%}
+                  <div class="ssc-images__item">
+                    {{ media.preview_image | image_url: width: 900 | image_tag:
+                      widths: '300, 450, 600, 900',
+                      sizes: '(min-width: 750px) 22vw, 50vw',
+                      loading: 'lazy',
+                      alt: media.alt | default: product.title
+                    }}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+          <h2 class="ssc-title" id="SscTitle-{{ bid }}">
+            {%- if s.show_title and product -%}{{ product.title | escape }}{%- else -%}{{ s.button_text | default: 'Size Guide' | escape }}{%- endif -%}
+          </h2>
+        </div>
+
+        <div class="ssc-tabs" role="tablist" aria-label="{{ 'size_chart.tabs_label' | t }}">
+          {%- if tab1_on -%}
+            <button type="button" role="tab" class="ssc-tab" id="SscTab-measurements-{{ bid }}" aria-controls="SscPanel-measurements-{{ bid }}" aria-selected="{% if active_tab == 'measurements' %}true{% else %}false{% endif %}" {% unless active_tab == 'measurements' %}tabindex="-1"{% endunless %}>{{ s.tab1_title | escape }}</button>
+          {%- endif -%}
+          {%- if tab2_on -%}
+            <button type="button" role="tab" class="ssc-tab" id="SscTab-international-{{ bid }}" aria-controls="SscPanel-international-{{ bid }}" aria-selected="{% if active_tab == 'international' %}true{% else %}false{% endif %}" {% unless active_tab == 'international' %}tabindex="-1"{% endunless %}>{{ s.tab2_title | escape }}</button>
+          {%- endif -%}
+          {%- if tab3_on -%}
+            <button type="button" role="tab" class="ssc-tab" id="SscTab-how-{{ bid }}" aria-controls="SscPanel-how-{{ bid }}" aria-selected="{% if active_tab == 'how' %}true{% else %}false{% endif %}" {% unless active_tab == 'how' %}tabindex="-1"{% endunless %}>{{ s.tab3_title | escape }}</button>
+          {%- endif -%}
+        </div>
+
+        {%- if tab1_on -%}
+          <div class="ssc-panel" role="tabpanel" id="SscPanel-measurements-{{ bid }}" aria-labelledby="SscTab-measurements-{{ bid }}" {% unless active_tab == 'measurements' %}hidden{% endunless %}>
+            {%- render 'ssc-table', table: s.tab1_table, hidden_rows: '' -%}
+            {%- if s.tab1_note != blank -%}<p class="ssc-note">{{ s.tab1_note | escape }}</p>{%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if tab2_on -%}
+          <div class="ssc-panel" role="tabpanel" id="SscPanel-international-{{ bid }}" aria-labelledby="SscTab-international-{{ bid }}" {% unless active_tab == 'international' %}hidden{% endunless %}>
+            {%- render 'ssc-table', table: s.tab2_table, hidden_rows: hidden_systems -%}
+            {%- if s.tab2_note != blank -%}<p class="ssc-note">{{ s.tab2_note | escape }}</p>{%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if tab3_on -%}
+          <div class="ssc-panel ssc-panel--page" role="tabpanel" id="SscPanel-how-{{ bid }}" aria-labelledby="SscTab-how-{{ bid }}" {% unless active_tab == 'how' %}hidden{% endunless %}>
+            <div class="ssc-page-content">{{ s.tab3_page.content }}</div>
+          </div>
+        {%- endif -%}
+
+        {%- if s.help_enabled -%}
+          <div class="ssc-help">
+            <p class="ssc-help__title">
+              <span>{{ s.help_title | escape }}</span>
+              <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="10.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2 1-1.2 1.8v.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+            </p>
+            <p class="ssc-help__text">
+              {{ s.help_text | escape }}
+              {%- if s.help_email != blank %} <a href="mailto:{{ s.help_email | strip }}">{{ s.help_email | strip | escape }}</a>{%- endif -%}
+            </p>
+          </div>
+        {%- endif -%}
+      </div>
+    </dialog>
+  {%- endif -%}
+</ssc-size-chart>
+
+{% schema %}
+{
+  "name": "Size Chart",
+  "target": "section",
+  "enabled_on": { "templates": ["product"] },
+  "stylesheet": "size-chart.css",
+  "javascript": "size-chart.js",
+  "settings": [
+    { "type": "header", "content": "Button" },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Style",
+      "options": [
+        { "value": "link", "label": "Text link" },
+        { "value": "button", "label": "Button (filled)" },
+        { "value": "outline", "label": "Button (outline)" }
+      ],
+      "default": "link"
+    },
+    { "type": "text", "id": "button_text", "label": "Text", "default": "Size Guide" },
+    {
+      "type": "select",
+      "id": "button_alignment",
+      "label": "Alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "checkbox", "id": "show_icon", "label": "Show ruler icon", "default": true },
+
+    { "type": "header", "content": "Popup header" },
+    { "type": "checkbox", "id": "show_images", "label": "Show first 2 product images", "default": true },
+    { "type": "checkbox", "id": "show_title", "label": "Show product title", "default": true },
+
+    { "type": "header", "content": "Tab 1 – Product Measurements" },
+    { "type": "paragraph", "content": "One row per line, cells separated by |. First cell is the row label. Use the same number of cells on every line." },
+    { "type": "checkbox", "id": "tab1_enabled", "label": "Enable tab", "default": true },
+    { "type": "text", "id": "tab1_title", "label": "Tab title", "default": "Product Measurements" },
+    {
+      "type": "textarea",
+      "id": "tab1_table",
+      "label": "Table",
+      "default": "UK Size | 4 | 6 | 8 | 10 | 12 | 14 | 16\nBust at underarm | 78 | 81 | 83 | 87 | 91 | 96 | 101\nWaist | 64 | 66 | 69 | 73 | 77 | 82 | 87\nHip at widest | 94 | 97 | 99 | 103 | 107 | 112 | 117\nSleeve length | 31 | 31 | 32 | 33 | 33 | 34 | 35\nBack length (neck to hem) | 133 | 134 | 134 | 135 | 135 | 136 | 136"
+    },
+    { "type": "text", "id": "tab1_note", "label": "Note under table", "default": "All measurements are in cm." },
+
+    { "type": "header", "content": "Tab 2 – International Size Comparison" },
+    { "type": "checkbox", "id": "tab2_enabled", "label": "Enable tab", "default": true },
+    { "type": "text", "id": "tab2_title", "label": "Tab title", "default": "International Size Comparison" },
+    {
+      "type": "textarea",
+      "id": "tab2_table",
+      "label": "Table",
+      "default": "UK | 4 | 6 | 8 | 10 | 12 | 14 | 16\nIT | 36 | 38 | 40 | 42 | 44 | 46 | 48\nFR | 32 | 34 | 36 | 38 | 40 | 42 | 44\nDE | 30 | 32 | 34 | 36 | 38 | 40 | 42\nJP | 3 | 5 | 7 | 9 | 11 | 13 | 15\nUS | 0 | 2 | 4 | 6 | 8 | 10 | 12"
+    },
+    { "type": "paragraph", "content": "Show or hide rows by their label (UK, IT, FR, DE, JP, US). Rows with other labels are always shown." },
+    { "type": "checkbox", "id": "show_uk", "label": "Show UK", "default": true },
+    { "type": "checkbox", "id": "show_it", "label": "Show IT", "default": true },
+    { "type": "checkbox", "id": "show_fr", "label": "Show FR", "default": true },
+    { "type": "checkbox", "id": "show_de", "label": "Show DE", "default": true },
+    { "type": "checkbox", "id": "show_jp", "label": "Show JP", "default": true },
+    { "type": "checkbox", "id": "show_us", "label": "Show US", "default": true },
+    { "type": "text", "id": "tab2_note", "label": "Note under table" },
+
+    { "type": "header", "content": "Tab 3 – How To Measure" },
+    { "type": "checkbox", "id": "tab3_enabled", "label": "Enable tab", "default": true },
+    { "type": "text", "id": "tab3_title", "label": "Tab title", "default": "How To Measure" },
+    { "type": "page", "id": "tab3_page", "label": "Page with content" },
+
+    { "type": "header", "content": "Help & Advice" },
+    { "type": "checkbox", "id": "help_enabled", "label": "Show Help & Advice", "default": true },
+    { "type": "text", "id": "help_title", "label": "Heading", "default": "Help & Advice" },
+    { "type": "text", "id": "help_text", "label": "Text", "default": "Need sizing advice? Email us at:" },
+    { "type": "text", "id": "help_email", "label": "Email" },
+
+    { "type": "header", "content": "Style" },
+    { "type": "checkbox", "id": "italic_labels", "label": "Italic titles, tabs and row labels", "default": true },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#000000" },
+    { "type": "color", "id": "muted_color", "label": "Inactive tabs", "default": "#8a8a8a" },
+    { "type": "color", "id": "border_color", "label": "Lines", "default": "#d9d9d9" },
+    { "type": "color", "id": "bg_color", "label": "Popup background", "default": "#ffffff" }
+  ]
+}
+{% endschema %}
