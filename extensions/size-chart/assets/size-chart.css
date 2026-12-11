@@ -57,7 +57,10 @@ html.ssc-lock, html.ssc-lock body { overflow: hidden; }
 }
 .ssc-dialog .ssc-close::before, .ssc-dialog .ssc-close::after { display: none !important; }
 .ssc-dialog .ssc-close svg { width: 24px; height: 24px; }
-.ssc-dialog .ssc-close:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.ssc-dialog:focus, .ssc-dialog:focus-visible { outline: 0; }
+.ssc-dialog .ssc-close:focus,
+.ssc-dialog .ssc-close:focus-visible,
+.ssc-dialog .ssc-close:active { outline: 0 !important; border: 0 !important; box-shadow: none !important; }
 
 /* Hero: images + title */
 .ssc-hero {

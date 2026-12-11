@@ -9,6 +9,9 @@
 
       // Move dialog to <body> so theme containers (transforms, overflow) can't clip it.
       document.body.appendChild(this.dialog);
+      // Let the dialog itself take initial focus, so the close (X) button
+      // doesn't get auto-focused and show a focus ring on open.
+      this.dialog.tabIndex = -1;
 
       this.trigger.addEventListener('click', () => this.open());
       this.dialog.addEventListener('click', (e) => {
@@ -31,6 +34,7 @@
     open() {
       if (typeof this.dialog.showModal === 'function') this.dialog.showModal();
       else this.dialog.setAttribute('open', '');
+      this.dialog.focus({ preventScroll: true });
       document.documentElement.classList.add('ssc-lock');
       this.dialog.scrollTop = 0;
       this.refreshScrollbars();
